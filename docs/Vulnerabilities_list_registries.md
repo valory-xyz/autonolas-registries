@@ -41,6 +41,7 @@
     - [35. Service multisig creation accepts a caller-supplied fallback handler](#35-service-multisig-creation-accepts-a-caller-supplied-fallback-handler)
     - [36. Agent Ids on the L2 service registry are signalling values, not credentials](#36-agent-ids-on-the-l2-service-registry-are-signalling-values-not-credentials)
     - [37. Failed activity-counter read replaces a service's saved baseline](#37-failed-activity-counter-read-replaces-a-services-saved-baseline)
+    - [38. Signed registration does not bind service composition](#38-signed-registration-does-not-bind-service-composition)
 
 ## Involved contracts and level of the bugs
 
@@ -909,6 +910,8 @@ recommends, applied to the second nonce. Both live in `ServiceManager`, so neith
 Separately, binding the bond amount into the signed hash would remove the "bond may have risen since
 signing" exposure, which an operator cannot otherwise avoid except by managing allowances.
 
+For the separate limitation on which service terms are signed, see [item 38](#38-signed-registration-does-not-bind-service-composition).
+
 ### 29. Agent instance addresses are neither validated nor proven controlled
 
 **Severity**: Low
@@ -1216,3 +1219,21 @@ successful read only to establish a fresh baseline.
 inactivity during normal funded checkpoints; the fix prevents baseline loss and the additional inactivity
 penalty on recovery. Recovery reads neither add nor reset accumulated inactivity; subsequent failed reads
 continue to increase it. Existing immutable instances require migration.
+
+### 38. Signed registration does not bind service composition
+
+**Severity**: Informative
+**Source**: internal review
+
+A `RegisterAgents` authorization binds the operator, service owner, service ID, agent instances and
+IDs, bond token, maximum bond, deadline, and nonce. It does not bind the Safe threshold or the
+per-agent slot configuration in `agentParams`. The service owner controls those settings while the
+service is in `PreRegistration`. Changing them does not by itself invalidate an outstanding
+registration signature. The Safe created at first deployment reflects the configuration then in
+force, so the operator's control of the Safe may differ from what it expected when signing.
+
+Registering agent instances and posting a bond do not by themselves give the operator control of
+the service Safe. Control depends on the deployed Safe's owners and signing threshold.
+
+**Related.** [Item 28](#28-direct-registration-leaves-a-pre-signed-registration-authorization-replayable)
+discusses a separate registration nonce and bond issue.
