@@ -4,6 +4,11 @@ on:
   release:
     types: [published]
 
+# Least-privilege: the job only checks out, builds and pushes Docker images to
+# Docker Hub (via DOCKER_USER/DOCKER_PASSWORD secrets); it needs no GitHub write access.
+permissions:
+  contents: read
+
 jobs:
   publish-images:
     name: Publish Docker Images
